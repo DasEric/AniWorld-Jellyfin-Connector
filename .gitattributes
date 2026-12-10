@@ -1,5 +1,5 @@
 * text=auto eol=lf
 
+*.dll binary
 *.png binary
 *.zip binary
-*.fkplugin binary

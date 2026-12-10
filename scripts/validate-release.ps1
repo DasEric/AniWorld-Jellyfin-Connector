@@ -5,25 +5,30 @@ param(
 
 $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$version = [string](Get-Content -LiteralPath (Join-Path $projectRoot "version.json") -Raw -Encoding UTF8 | ConvertFrom-Json).version
-$expectedTag = "v$version"
+$versionInfo = Get-Content -LiteralPath (Join-Path $projectRoot "version.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+$expectedTag = "v$($versionInfo.version)"
 if ($Tag -ne $expectedTag) {
     throw "Release tag '$Tag' does not match $expectedTag from version.json"
 }
 
-$cargo = Get-Content -LiteralPath (Join-Path $projectRoot "plugin/Cargo.toml") -Raw -Encoding UTF8
-if ($cargo -notmatch ('(?m)^version = "' + [regex]::Escape($version) + '"')) {
-    throw "plugin/Cargo.toml does not carry version $version"
+[xml]$project = Get-Content -LiteralPath (Join-Path $projectRoot "Jellyfin.Plugin.AniWorld\Jellyfin.Plugin.AniWorld.csproj") -Raw -Encoding UTF8
+$properties = $project.Project.PropertyGroup | Select-Object -First 1
+if ([string]$properties.InformationalVersion -ne [string]$versionInfo.version -or
+    [string]$properties.Version -ne [string]$versionInfo.versionFourPart -or
+    [string]$properties.AssemblyVersion -ne [string]$versionInfo.versionFourPart -or
+    [string]$properties.FileVersion -ne [string]$versionInfo.versionFourPart) {
+    throw "The .NET project version does not match version.json"
 }
 
-$app = Get-Content -LiteralPath (Join-Path $projectRoot "plugin/web/app.js") -Raw -Encoding UTF8
-if ($app -notmatch ("export const version = '" + [regex]::Escape($version) + "';")) {
-    throw "plugin/web/app.js does not carry version $version"
+$metadata = Get-Content -LiteralPath (Join-Path $projectRoot "Jellyfin.Plugin.AniWorld\meta.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+if ([string]$metadata.version -ne [string]$versionInfo.versionFourPart -or
+    [string]$metadata.targetAbi -ne [string]$versionInfo.targetAbi) {
+    throw "meta.json does not match version.json"
 }
 
-$changelog = Get-Content -LiteralPath (Join-Path $projectRoot "CHANGELOG.md") -Raw -Encoding UTF8
-if ($changelog -notmatch ('(?m)^## ' + [regex]::Escape($version) + '\s*$')) {
-    throw "CHANGELOG.md has no entry for $version"
+$service = Get-Content -LiteralPath (Join-Path $projectRoot "Jellyfin.Plugin.AniWorld\PluginServiceRegistrator.cs") -Raw -Encoding UTF8
+if ($service -notmatch ('Jellyfin-AniWorld-Requests/' + [regex]::Escape([string]$versionInfo.version))) {
+    throw "Runtime version strings do not match version.json"
 }
 
 Write-Output "Release metadata is consistent for $expectedTag"
