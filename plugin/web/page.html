@@ -1,0 +1,190 @@
+<div id="AniWorldRequestsPage" class="aniworld-requests-page">
+  <style>
+    /* H0melab design tokens, deliberately scoped to the actual requests page. */
+    #AniWorldRequestsPage{--mf-bg:#0a0a0f;--mf-surface:rgba(255,255,255,.03);--mf-strong:rgba(255,255,255,.06);--mf-hover:rgba(255,255,255,.1);--mf-border:rgba(255,255,255,.08);--mf-text:#c8cad0;--mf-dim:#9ca3af;--mf-accent:#2563eb;--mf-modal:#101018;--mf-gradient:linear-gradient(135deg,#2563eb,#1d4ed8);background:var(--mf-bg);color:var(--mf-text);font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color-scheme:dark;min-height:100vh}
+    #AniWorldRequestsPage *{box-sizing:border-box}
+    #AniWorldRequestsPage [hidden]{display:none!important}
+    #AniWorldRequestsPage :is(button,input,select){font:inherit}
+    #AniWorldRequestsPage :is(button,a,input,select,[tabindex]):focus-visible{outline:2px solid #93c5fd;outline-offset:3px}
+    #AniWorldRequestsPage .mf-app{max-width:1320px;margin:0 auto;padding:32px 28px 64px}
+    #AniWorldRequestsPage .mf-head{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:28px}
+    #AniWorldRequestsPage .mf-title{margin:0 0 8px;font-size:clamp(1.5rem,3vw,2rem);font-weight:700;letter-spacing:-.035em;color:#fff}
+    #AniWorldRequestsPage .mf-muted{color:var(--mf-dim);font-size:.9rem;line-height:1.6}
+    #AniWorldRequestsPage .mf-headside{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    #AniWorldRequestsPage .mf-status{padding:8px 14px;border:1px solid rgba(37,99,235,.25);border-radius:999px;background:rgba(37,99,235,.15);color:#93c5fd;font-size:.8rem}
+    #AniWorldRequestsPage .mf-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:var(--mf-surface);border:1px solid var(--mf-border);border-radius:12px;margin-bottom:24px;width:fit-content;max-width:100%}
+    #AniWorldRequestsPage .mf-tab{border:0;border-radius:8px;padding:10px 18px;color:var(--mf-dim);background:transparent;cursor:pointer;font-size:.9rem;font-weight:600;transition:background .2s,color .2s}
+    #AniWorldRequestsPage .mf-tab:hover{background:var(--mf-hover);color:#fff}
+    #AniWorldRequestsPage .mf-tab.active{background:var(--mf-gradient);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25)}
+    #AniWorldRequestsPage .mf-panel{display:none}
+    #AniWorldRequestsPage .mf-panel.active{display:block}
+    #AniWorldRequestsPage .mf-searchbar{display:grid;grid-template-columns:minmax(160px,.4fr) minmax(180px,1fr) auto;gap:12px;align-items:end;padding:20px;border:1px solid var(--mf-border);border-radius:16px;background:var(--mf-surface)}
+    #AniWorldRequestsPage .mf-field{min-width:0}
+    #AniWorldRequestsPage .mf-field label{display:block;color:var(--mf-dim);font-size:.8rem;font-weight:500;margin:0 0 8px}
+    #AniWorldRequestsPage :is(.mf-input,.mf-select){width:100%;min-height:44px;border:1px solid var(--mf-border);border-radius:10px;background:rgba(255,255,255,.04);color:#e0e0e0;padding:11px 14px;transition:border-color .2s,background .2s}
+    #AniWorldRequestsPage :is(.mf-input,.mf-select):focus{border-color:var(--mf-accent);background:rgba(37,99,235,.06)}
+    #AniWorldRequestsPage .mf-select option{background:#14141c;color:#e0e0e0}
+    #AniWorldRequestsPage .mf-input::placeholder{color:#9ca3af}
+    #AniWorldRequestsPage .mf-btn{min-height:44px;padding:10px 20px;border:1px solid transparent;border-radius:10px;background:var(--mf-gradient);color:#fff;font-size:.9rem;font-weight:600;cursor:pointer;box-shadow:0 2px 8px rgba(37,99,235,.25);transition:transform .15s,box-shadow .2s,background .2s}
+    #AniWorldRequestsPage .mf-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 16px rgba(37,99,235,.35)}
+    #AniWorldRequestsPage .mf-btn.secondary{background:var(--mf-strong);color:var(--mf-text);border-color:var(--mf-border);box-shadow:none}
+    #AniWorldRequestsPage .mf-btn.danger{background:rgba(239,68,68,.12);color:#fca5a5;border-color:rgba(239,68,68,.3);box-shadow:none}
+    #AniWorldRequestsPage .mf-btn:disabled{background:#1e1e2a;color:#9ca3af;cursor:not-allowed;box-shadow:none;transform:none}
+    #AniWorldRequestsPage :is(.mf-results,.mf-discovergrid){display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}
+    #AniWorldRequestsPage .mf-results{margin-top:24px}
+    #AniWorldRequestsPage .mf-card{border:1px solid var(--mf-border);border-radius:12px;background:var(--mf-surface);overflow:hidden;cursor:pointer;min-width:0;display:flex;flex-direction:column;transition:transform .2s,border-color .2s,box-shadow .2s}
+    #AniWorldRequestsPage .mf-card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.18);box-shadow:0 12px 32px rgba(0,0,0,.4)}
+    #AniWorldRequestsPage .mf-cover{aspect-ratio:2/3;object-fit:cover;width:100%;background:#12121a}
+    #AniWorldRequestsPage .mf-card:not(:has(.mf-cover))::before{content:'H0';display:grid;place-items:center;aspect-ratio:2/3;background:linear-gradient(145deg,#141c36,#171222);color:#65749c;font-size:2rem;font-weight:700;letter-spacing:-.08em}
+    #AniWorldRequestsPage .mf-cardbody{padding:14px}
+    #AniWorldRequestsPage .mf-cardtitle{color:#e2e4e9;font-weight:600;line-height:1.45;font-size:.9rem;overflow-wrap:anywhere}
+    #AniWorldRequestsPage .mf-source{font-size:.75rem;color:var(--mf-dim);margin-top:8px}
+    #AniWorldRequestsPage .mf-discover{margin-top:32px}
+    #AniWorldRequestsPage .mf-discoverrow{margin-bottom:32px}
+    #AniWorldRequestsPage .mf-discoverhead{font-size:1.05rem;font-weight:600;color:#fff;margin:0 0 16px}
+    #AniWorldRequestsPage .mf-notice{padding:14px 18px;border:1px solid rgba(37,99,235,.25);border-radius:12px;background:#121c32;color:#bfdbfe;margin:16px 0;line-height:1.5;overflow-wrap:anywhere}
+    #AniWorldRequestsPage .mf-error{background:#29171e;color:#fca5a5;border-color:rgba(239,68,68,.3)}
+    #AniWorldRequestsPage .mf-empty{padding:40px 20px;text-align:center;color:var(--mf-dim);grid-column:1/-1}
+    #AniWorldRequestsPage .mf-list{display:grid;gap:14px}
+    #AniWorldRequestsPage .mf-request{padding:20px;border:1px solid var(--mf-border);border-radius:12px;background:var(--mf-surface);min-width:0}
+    #AniWorldRequestsPage .mf-requesttop{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+    #AniWorldRequestsPage .mf-requesttitle{color:#e2e4e9;font-weight:600;overflow-wrap:anywhere}
+    #AniWorldRequestsPage .mf-meta{color:var(--mf-dim);font-size:.8rem;line-height:1.6;margin-top:6px;overflow-wrap:anywhere}
+    #AniWorldRequestsPage .mf-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    #AniWorldRequestsPage .mf-pill{display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;line-height:1;padding:5px 8px;border-radius:5px;text-transform:uppercase;letter-spacing:.03em;background:rgba(107,114,128,.2);color:#9ca3af;flex-shrink:0;white-space:nowrap}
+    #AniWorldRequestsPage .mf-pill.pending{background:rgba(245,158,11,.18);color:#fcd34d}
+    #AniWorldRequestsPage :is(.mf-pill.ready,.mf-pill.processing,.mf-pill.queued){background:rgba(37,99,235,.2);color:#93c5fd}
+    #AniWorldRequestsPage :is(.mf-pill.completed,.mf-pill.available){background:rgba(34,197,94,.18);color:#86efac}
+    #AniWorldRequestsPage :is(.mf-pill.failed,.mf-pill.rejected){background:rgba(239,68,68,.18);color:#fca5a5}
+    #AniWorldRequestsPage :is(.mf-pill.partial,.mf-pill.cancelled){background:rgba(245,158,11,.18);color:#fcd34d}
+    #AniWorldRequestsPage .mf-requestprogress{margin-top:16px}
+    #AniWorldRequestsPage .mf-requestprogresstrack{height:6px;border-radius:999px;overflow:hidden;background:var(--mf-strong)}
+    #AniWorldRequestsPage .mf-requestprogressfill{height:100%;background:linear-gradient(90deg,#2563eb,#9333ea);transition:width .3s ease}
+    #AniWorldRequestsPage .mf-overlay{display:none;position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:24px}
+    #AniWorldRequestsPage .mf-dialog{width:min(800px,100%);max-height:90vh;overflow:auto;border-radius:16px;background:var(--mf-modal);border:1px solid var(--mf-border);box-shadow:0 24px 64px rgba(0,0,0,.6)}
+    #AniWorldRequestsPage .mf-dialoghead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 24px;background:var(--mf-modal);border-bottom:1px solid var(--mf-border);color:#fff}
+    #AniWorldRequestsPage .mf-dialogbody{padding:24px}
+    #AniWorldRequestsPage .mf-close{border:0;border-radius:8px;background:var(--mf-strong);color:var(--mf-dim);width:36px;height:36px;font-size:1.5rem;cursor:pointer;flex-shrink:0}
+    #AniWorldRequestsPage .mf-description{color:var(--mf-dim);line-height:1.7;font-size:.9rem}
+    #AniWorldRequestsPage .mf-plan{margin:20px 0;padding:16px;border:1px solid rgba(37,99,235,.25);border-radius:12px;background:rgba(37,99,235,.1);line-height:1.6;font-size:.9rem}
+    #AniWorldRequestsPage .mf-options{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0}
+    #AniWorldRequestsPage .mf-dialogactions{position:sticky;bottom:0;background:var(--mf-modal);border-top:1px solid var(--mf-border);padding:20px 0 0;display:flex;justify-content:flex-end;gap:10px}
+    #AniWorldRequestsPage [data-mf="dialog-notice"] .mf-notice{scroll-margin-bottom:96px}
+    #AniWorldRequestsPage .mf-maintenance{position:sticky;top:0;z-index:20;display:flex;gap:18px;align-items:flex-start;margin:0 0 24px;padding:22px 24px;border:2px solid #ef4444;border-radius:16px;background:linear-gradient(135deg,#3b0d12,#2a0f16);color:#fecaca;box-shadow:0 12px 32px rgba(239,68,68,.25)}
+    #AniWorldRequestsPage .mf-maintenance-icon{flex-shrink:0;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#ef4444;color:#fff;font-size:1.75rem;font-weight:800;line-height:1}
+    #AniWorldRequestsPage .mf-maintenance-body{min-width:0}
+    #AniWorldRequestsPage .mf-maintenance-title{color:#fff;font-size:clamp(1.25rem,2.6vw,1.6rem);font-weight:800;letter-spacing:-.02em;line-height:1.25}
+    #AniWorldRequestsPage .mf-maintenance-text{margin-top:6px;color:#fee2e2;font-size:1.05rem;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+    #AniWorldRequestsPage .mf-maintenance-hint{margin-top:8px;color:#fca5a5;font-size:.85rem;line-height:1.5}
+    #AniWorldRequestsPage .mf-maintenance.compact{position:static;margin:0 0 18px;padding:14px 16px;gap:12px;box-shadow:none}
+    #AniWorldRequestsPage .mf-maintenance.compact .mf-maintenance-icon{width:32px;height:32px;font-size:1.1rem}
+    #AniWorldRequestsPage .mf-maintenance.compact .mf-maintenance-title{font-size:1.05rem}
+    @media(max-width:650px){#AniWorldRequestsPage .mf-maintenance{padding:16px;gap:12px}#AniWorldRequestsPage .mf-maintenance-icon{width:36px;height:36px;font-size:1.3rem}}
+    #AniWorldRequestsPage .mf-sectionhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:32px 0 16px}
+    #AniWorldRequestsPage .mf-panel>.mf-sectionhead:first-child{margin-top:0}
+    #AniWorldRequestsPage .mf-mediagrid{margin-top:16px}
+    #AniWorldRequestsPage .mf-mediacard{position:relative}
+    #AniWorldRequestsPage .mf-mediacard .mf-mediadelete{position:absolute;top:10px;right:10px;padding:6px 10px;border-radius:8px;background:rgba(239,68,68,.85);color:#fff;font-size:.75rem;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
+    #AniWorldRequestsPage .mf-mediacard:is(:hover,:focus-visible) .mf-mediadelete{opacity:1}
+    #AniWorldRequestsPage .mf-mediacard.locked{cursor:default}
+    #AniWorldRequestsPage :is(.mf-mediacard,.mf-request).deleting{opacity:.45;filter:grayscale(1);cursor:progress;pointer-events:none}
+    #AniWorldRequestsPage .mf-mediacard.deleting:hover{transform:none}
+    #AniWorldRequestsPage .mf-mediacard.deleting .mf-mediadelete{opacity:1;background:rgba(107,114,128,.9)}
+    #AniWorldRequestsPage .mf-results > .mf-sourceerror{grid-column:1/-1;margin:0;padding:10px 14px;font-size:.8rem}
+    #AniWorldRequestsPage .mf-lockreason{color:#fcd34d;line-height:1.45}
+    #AniWorldRequestsPage .mf-mediacard.locked:hover{transform:none}
+    @media (hover:none){#AniWorldRequestsPage .mf-mediacard .mf-mediadelete{opacity:1}}
+    #AniWorldRequestsPage .mf-sectionhead h3{margin:0;font-size:1.05rem;font-weight:600;color:#fff}
+    #AniWorldRequestsPage .mf-sectionhead+.mf-muted{margin:-8px 0 16px}
+    #AniWorldRequestsPage .mf-btn.small{min-height:36px;padding:7px 14px;font-size:.8rem}
+    #AniWorldRequestsPage .mf-inlineform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin-bottom:14px}
+    #AniWorldRequestsPage .mf-list>.mf-empty,#AniWorldRequestsPage .mf-list>.mf-emptyline{padding:24px 20px;border:1px dashed var(--mf-border);border-radius:12px;text-align:center;color:var(--mf-dim);font-size:.9rem}
+    #AniWorldRequestsPage .mf-filelist{margin-top:12px;display:grid;gap:6px}
+    #AniWorldRequestsPage .mf-file{padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);color:var(--mf-dim);font-size:.8rem;line-height:1.5;overflow-wrap:anywhere}
+    #AniWorldRequestsPage .mf-file.mf-error{background:#29171e;color:#fca5a5;border-color:rgba(239,68,68,.3)}
+    #AniWorldRequestsPage .mf-filename{color:#e2e4e9;font-weight:500}
+    #AniWorldRequestsPage .mf-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+    #AniWorldRequestsPage .mf-stat{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--mf-border)}
+    #AniWorldRequestsPage .mf-statvalue{display:block;color:#fff;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+    #AniWorldRequestsPage .mf-statlabel{display:block;color:var(--mf-dim);font-size:.72rem;margin-top:2px}
+    #AniWorldRequestsPage .mf-stat.good .mf-statvalue{color:#86efac}
+    #AniWorldRequestsPage .mf-stat.warn .mf-statvalue{color:#fcd34d}
+    #AniWorldRequestsPage .mf-plannote{margin-top:10px;color:var(--mf-dim);font-size:.8rem}
+    #AniWorldRequestsPage .mf-deletelist{max-height:45vh;overflow:auto;overflow-wrap:anywhere;margin:12px 0;padding:10px 12px 10px 28px;border:1px solid var(--mf-border);border-radius:10px;background:rgba(255,255,255,.02);color:var(--mf-dim);font-size:.85rem;line-height:1.6}
+    #AniWorldRequestsPage .mf-toast{position:fixed;left:50%;bottom:24px;z-index:1300;transform:translate(-50%,12px);opacity:0;pointer-events:none;max-width:calc(100vw - 48px);padding:12px 20px;border:1px solid var(--mf-border);border-left:3px solid #22c55e;border-radius:10px;background:#1a1a24;color:#fff;font-size:.88rem;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:opacity .2s,transform .2s}
+    #AniWorldRequestsPage .mf-toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+    @media(max-width:650px){#AniWorldRequestsPage .mf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}#AniWorldRequestsPage .mf-inlineform{grid-template-columns:1fr}#AniWorldRequestsPage .mf-toast{bottom:16px;max-width:calc(100vw - 32px);width:max-content}}
+    @media(max-width:650px){#AniWorldRequestsPage .mf-app{padding:20px 14px 40px}#AniWorldRequestsPage .mf-searchbar{grid-template-columns:1fr;padding:16px}#AniWorldRequestsPage .mf-options{grid-template-columns:1fr}#AniWorldRequestsPage :is(.mf-results,.mf-discovergrid){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#AniWorldRequestsPage .mf-overlay{padding:12px}#AniWorldRequestsPage :is(.mf-dialoghead,.mf-dialogbody){padding:16px}#AniWorldRequestsPage .mf-requesttop{flex-wrap:wrap}#AniWorldRequestsPage .mf-tab{padding:10px 12px}#AniWorldRequestsPage .mf-dialogactions{flex-wrap:wrap}}
+    @media(prefers-reduced-motion:reduce){#AniWorldRequestsPage *,#AniWorldRequestsPage *::before{transition:none!important;scroll-behavior:auto!important}}
+  </style>
+  <div class="mf-app">
+    <div class="mf-head"><div><h2 class="mf-title">Medienanfragen</h2><div class="mf-muted">Medien über deinen H0melab Downloader suchen und anfragen</div></div><div class="mf-headside"><span class="mf-status" data-mf="mode">Laden…</span></div></div>
+    <div class="mf-maintenance" data-mf="maintenance" role="alert" hidden>
+      <div class="mf-maintenance-icon" aria-hidden="true">!</div>
+      <div class="mf-maintenance-body">
+        <div class="mf-maintenance-title">Anfragen sind deaktiviert</div>
+        <div class="mf-maintenance-text" data-mf="maintenance-text"></div>
+        <div class="mf-maintenance-hint">Solange dieser Modus aktiv ist, kann über das Anfragesystem nichts angefragt oder heruntergeladen werden. Die Suche bleibt zum Stöbern verfügbar.</div>
+      </div>
+    </div>
+    <div data-mf="notice" role="status" aria-live="polite"></div>
+    <nav class="mf-tabs">
+      <button class="mf-tab active" data-tab="search" type="button">Suche</button>
+      <button class="mf-tab" data-tab="mine" type="button">Meine Anfragen</button>
+      <button class="mf-tab" data-tab="media" type="button">Meine Medien</button>
+      <button class="mf-tab" data-tab="admin" type="button" hidden>Admin</button>
+    </nav>
+    <section class="mf-panel active" data-panel="search">
+      <form class="mf-searchbar" data-mf="search-form">
+        <div class="mf-field"><label for="mf-category">Kategorie</label><select id="mf-category" class="mf-select" data-mf="category"></select></div>
+        <div class="mf-field"><label for="mf-query">Suchbegriff</label><input id="mf-query" class="mf-input" data-mf="query" minlength="2" maxlength="120" required placeholder="Serien, Filme oder Anime suchen"></div>
+        <button class="mf-btn" type="submit">Suchen</button>
+      </form>
+      <div class="mf-discover" data-mf="discover"><div class="mf-empty">Verfügbare Quellen werden geladen…</div></div>
+      <div class="mf-results" data-mf="results" hidden></div>
+    </section>
+    <section class="mf-panel" data-panel="mine">
+      <div class="mf-sectionhead"><h3>Meine Anfragen</h3><button class="mf-btn secondary small" data-mf="refresh-mine" type="button">Aktualisieren</button></div>
+      <div class="mf-list" data-mf="mine"></div>
+    </section>
+    <section class="mf-panel" data-panel="media">
+      <div class="mf-sectionhead"><h3>Meine Medien</h3><button class="mf-btn secondary small" data-mf="refresh-media" type="button">Aktualisieren</button></div>
+      <p class="mf-muted">Hier siehst du nur Filme und Serien, die du selbst angefragt hast. Tippe auf einen Titel, um seine Dateien zu löschen und Speicher freizugeben. Folgen, die andere angefragt haben, bleiben erhalten.</p>
+      <div class="mf-results mf-mediagrid" data-mf="downloads"></div>
+    </section>
+    <section class="mf-panel" data-panel="admin">
+      <div class="mf-sectionhead"><h3>Anfragen verwalten</h3><div class="mf-actions" style="margin:0"><button class="mf-btn secondary small" data-mf="test-connection" type="button">Verbindung testen</button><button class="mf-btn secondary small" data-mf="refresh-admin" type="button">Aktualisieren</button></div></div>
+      <div class="mf-list" data-mf="admin"></div>
+      <div class="mf-sectionhead"><h3>Alle Connector-Downloads</h3></div>
+      <div class="mf-list" data-mf="admin-downloads"></div>
+    </section>
+    <div class="mf-toast" data-mf="toast" role="status" aria-live="polite"></div>
+
+    <div class="mf-overlay" data-mf="delete-overlay" role="dialog" aria-modal="true" aria-labelledby="mf-delete-title">
+      <div class="mf-dialog"><div class="mf-dialoghead"><strong id="mf-delete-title" data-mf="delete-title">Downloads löschen</strong><button class="mf-close" data-mf="delete-close" type="button" aria-label="Löschvorschau schließen">×</button></div>
+        <div class="mf-dialogbody"><p data-mf="delete-message"></p><p data-mf="delete-count"></p><ul class="mf-deletelist" data-mf="delete-files"></ul><div data-mf="delete-progress" aria-live="polite"></div>
+          <div class="mf-dialogactions"><button class="mf-btn secondary" data-mf="delete-cancel" type="button">Abbrechen</button><button class="mf-btn danger" data-mf="delete-confirm" type="button">Aufgelistete Dateien endgültig löschen</button></div>
+        </div></div>
+    </div>
+    <div class="mf-overlay" data-mf="overlay" role="dialog" aria-modal="true" aria-labelledby="mf-detail-title">
+      <div class="mf-dialog">
+        <div class="mf-dialoghead"><strong id="mf-detail-title" data-mf="detail-title">Titel</strong><button class="mf-close" data-mf="close" type="button" aria-label="Schließen">×</button></div>
+        <div class="mf-dialogbody">
+          <div class="mf-maintenance compact" data-mf="dialog-maintenance" role="alert" hidden>
+            <div class="mf-maintenance-icon" aria-hidden="true">!</div>
+            <div class="mf-maintenance-body"><div class="mf-maintenance-title">Anfragen sind deaktiviert</div><div class="mf-maintenance-text" data-mf="dialog-maintenance-text"></div></div>
+          </div>
+          <div class="mf-description" data-mf="description"></div>
+          <div data-mf="plan"></div>
+          <div class="mf-options">
+            <div class="mf-field"><label for="mf-language">Sprache</label><select id="mf-language" class="mf-select" data-mf="language"></select></div>
+            <div class="mf-field"><label for="mf-provider">Provider/Hoster</label><select id="mf-provider" class="mf-select" data-mf="provider"></select></div>
+            <div class="mf-field" data-mf="subtitle-field" hidden><label for="mf-subtitle">Untertitel</label><select id="mf-subtitle" class="mf-select" data-mf="subtitle"><option value="none">Keine Untertitel</option><option value="deu">Deutsch</option></select><div class="mf-meta">Deutsche Untertitel als auswählbare Spur in der MP4.</div></div>
+          </div>
+          <div data-mf="dialog-notice" aria-live="polite"></div>
+          <div class="mf-dialogactions"><button class="mf-btn secondary" data-mf="cancel" type="button">Abbrechen</button><button class="mf-btn" data-mf="request" type="button">Anfragen</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

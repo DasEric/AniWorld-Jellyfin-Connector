@@ -1,5 +1,13 @@
 # Änderungen
 
+## 3.0.0
+
+- **Fliks statt Jellyfin:** Der Connector ist jetzt ein Plugin für Fliks 7.6 (Rust/WebAssembly) und ersetzt das bisherige Jellyfin-Plugin. Jellyfin wird nicht mehr unterstützt; die letzte Jellyfin-Version ist 2.3.1.
+- **Eigene Anfrageseite in Fliks:** Der vorhandene „Anfragen“-Eintrag von Fliks öffnet jetzt die gewohnte Anfrageseite: Suche nur über das, was der H0melab Downloader liefern kann, Auswahl von Sprache (Dub oder Sub), deutschen Untertiteln und Hoster, „Meine Anfragen“ mit Fortschritt, „Meine Medien“ mit Löschen eigener Downloads und der Admin-Bereich. Fliks' eigene Anfrage-Knöpfe werden ausgeblendet. Möglich macht das ein kleiner Loader, den `docker/aniworld-entrypoint.sh` beim Start in die Fliks-Weboberfläche einsetzt.
+- **Bestand aus der Fliks-Bibliothek:** Vor einer Anfrage prüft die Seite in Fliks, welche Episoden oder welcher Film schon in der gewählten Tonsprache vorhanden sind. Angefragt werden nur fehlende Inhalte; eine Serie umfasst alle verfügbaren Staffeln.
+- **Download und Import:** Der H0melab Downloader lädt wie bisher in die Film- und Serienordner. Fliks übernimmt die Dateien über die Bibliotheksüberwachung.
+- **Entfallen:** Musik-, Katalog- und Manga-Anfragen, die Speicheranzeige und alle Jellyfin-spezifischen Funktionen (Bibliotheksscan, Jellyfin-Cover, Verschieben-Erkennung über Jellyfin). Die Einstellungen liegen jetzt unter Fliks → Einstellungen → Plugins → AniWorld Requests.
+
 ## 2.3.1
 
 - **Echte Ursache beim Speichern der Einstellungen:** Bricht die Einstellungsseite das Speichern selbst ab, etwa weil URL oder API-Key bei eingeschalteter Zielzuordnung geändert wurden, zeigt sie jetzt den konkreten Hinweis. Bisher stand dort die irreführende Meldung „Verbindung fehlgeschlagen …“, obwohl gar keine Verbindung versucht wurde.

@@ -1,0 +1,14 @@
+# AniWorld Requests: put this next to your Fliks docker-compose.yml as docker-compose.override.yml
+# (or merge the `fliks` part into it). It mounts this repo's docker/ folder and starts Fliks
+# through aniworld-entrypoint.sh, which makes Fliks' "Anfragen" page show the plugin's page.
+# Fliks itself stays the official image; remove this file to get the original Fliks back.
+services:
+  fliks:
+    entrypoint: ['sh', '/aniworld/aniworld-entrypoint.sh']
+    volumes:
+      # Path to the docker/ folder of AniWorld-Jellyfin-Connector on the Docker host.
+      - ./aniworld:/aniworld:ro
+      # The H0melab Downloader writes films and series here; Fliks imports them as libraries.
+      # Use the same host folders as the Downloader's movie and series targets.
+      # - /mnt/media/Filme:/medias/Filme
+      # - /mnt/media/Serien:/medias/Serien

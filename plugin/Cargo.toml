@@ -1,0 +1,21 @@
+[package]
+name = "aniworld-requests"
+version = "3.0.0"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "AniWorld Requests for Fliks: request films and series from the H0melab Downloader"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fliks-plugin-sdk = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+url = "2"
+unicode-normalization = "0.1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+
+[dev-dependencies]
+fliks-plugin-manifest = { workspace = true }

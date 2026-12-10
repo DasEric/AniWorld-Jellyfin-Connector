@@ -6,43 +6,19 @@ param(
 
 $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$versionPath = Join-Path $projectRoot "version.json"
-$versionInfo = Get-Content -LiteralPath $versionPath -Raw -Encoding UTF8 | ConvertFrom-Json
-$oldVersion = [string]$versionInfo.version
-$oldFourPart = [string]$versionInfo.versionFourPart
-$newFourPart = "$Version.0"
+$utf8 = New-Object System.Text.UTF8Encoding($false)
 
-if ($oldVersion -notmatch '^\d+\.\d+\.\d+$' -or $oldFourPart -notmatch '^\d+\.\d+\.\d+\.\d+$') {
-    throw "The current version.json is invalid"
-}
-if ($Version -eq $oldVersion) {
-    throw "Version is already $Version"
-}
+$versionFile = Join-Path $projectRoot "version.json"
+[IO.File]::WriteAllText($versionFile, "{`n  `"version`": `"$Version`"`n}`n", $utf8)
 
-function Update-ExactText([string]$RelativePath, [string]$OldText, [string]$NewText) {
-    $path = Join-Path $projectRoot $RelativePath
-    $content = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8)
-    if ($content.IndexOf($OldText, [StringComparison]::Ordinal) -lt 0) {
-        throw "Expected version marker was not found in $RelativePath"
-    }
-    $content = $content.Replace($OldText, $NewText)
-    [IO.File]::WriteAllText($path, $content, [Text.UTF8Encoding]::new($false))
-}
+$cargoFile = Join-Path $projectRoot "plugin/Cargo.toml"
+$cargo = [IO.File]::ReadAllText($cargoFile)
+$updated = [regex]::Replace($cargo, '(?m)^version = "\d+\.\d+\.\d+"', "version = `"$Version`"", 1)
+[IO.File]::WriteAllText($cargoFile, $updated, $utf8)
 
-Update-ExactText "Jellyfin.Plugin.AniWorld\Jellyfin.Plugin.AniWorld.csproj" $oldFourPart $newFourPart
-Update-ExactText "Jellyfin.Plugin.AniWorld\Jellyfin.Plugin.AniWorld.csproj" "<InformationalVersion>$oldVersion</InformationalVersion>" "<InformationalVersion>$Version</InformationalVersion>"
-Update-ExactText "Jellyfin.Plugin.AniWorld\meta.json" ('"version": "' + $oldFourPart + '"') ('"version": "' + $newFourPart + '"')
-Update-ExactText "Jellyfin.Plugin.AniWorld\PluginServiceRegistrator.cs" "Jellyfin-AniWorld-Requests/$oldVersion" "Jellyfin-AniWorld-Requests/$Version"
-$versionInfo.version = $Version
-$versionInfo.versionFourPart = $newFourPart
-$json = @"
-{
-  "version": "$Version",
-  "versionFourPart": "$newFourPart",
-  "targetAbi": "$($versionInfo.targetAbi)"
-}
-"@
-[IO.File]::WriteAllText($versionPath, $json + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+$appFile = Join-Path $projectRoot "plugin/web/app.js"
+$app = [IO.File]::ReadAllText($appFile)
+$app = [regex]::Replace($app, "export const version = '\d+\.\d+\.\d+';", "export const version = '$Version';")
+[IO.File]::WriteAllText($appFile, $app, $utf8)
 
-Write-Output "Updated all release version markers to $Version."
-Write-Output "Review the changelog, commit, then create and push tag v$Version."
+Write-Output "Version set to $Version (version.json, plugin/Cargo.toml, plugin/web/app.js). Run cargo build once to update Cargo.lock."

@@ -1,4 +1,4 @@
-name: Build, release and publish Jellyfin repository
+name: Build and release the Fliks plugin
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
       - "v*"
 
 concurrency:
-  group: jellyfin-release
+  group: fliks-release
   cancel-in-progress: false
 
 permissions: {}
@@ -22,31 +22,18 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install .NET SDK
-        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
-        with:
-          dotnet-version: 10.0.400
+      - name: Install Rust with the WebAssembly target
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add wasm32-wasip2
 
       - name: Validate release metadata
         shell: pwsh
         run: ./scripts/validate-release.ps1 -Tag $env:GITHUB_REF_NAME
 
-      - name: Audit .NET dependencies
-        run: dotnet list Jellyfin.Plugin.AniWorld/Jellyfin.Plugin.AniWorld.csproj package --vulnerable --include-transitive
-
-      - name: Build with warnings as errors
-        run: dotnet build Jellyfin.Plugin.AniWorld/Jellyfin.Plugin.AniWorld.csproj --configuration Release -warnaserror
-
-      - name: Run connector contract tests
-        run: dotnet run --project Tests/Connector.ContractTests/Connector.ContractTests.csproj --configuration Release
-
-      - name: Build release archives
+      - name: Test, build and package
         shell: pwsh
-        run: ./scripts/build.ps1 -NoRestore
-
-      - name: Generate Jellyfin repository manifest
-        shell: pwsh
-        run: ./scripts/generate-manifest.ps1 -RepositorySlug $env:GITHUB_REPOSITORY -ReleaseTag $env:GITHUB_REF_NAME
+        run: ./scripts/build.ps1
 
       - name: Upload release bundle
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -55,14 +42,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           path: |
-            dist/Jellyfin.Plugin.AniWorld.dll
-            dist/AniWorldRequests_*.zip
+            dist/*.fkplugin
+            dist/aniworld-docker-*.zip
             dist/SHA256SUMS.txt
-
-      - name: Upload Jellyfin repository site
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: repository
 
   release:
     needs: build
@@ -86,27 +68,9 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: >-
           gh release create "$GITHUB_REF_NAME"
-          dist/Jellyfin.Plugin.AniWorld.dll
-          dist/AniWorldRequests_*.zip
+          dist/*.fkplugin
+          dist/aniworld-docker-*.zip
           dist/SHA256SUMS.txt
           --verify-tag
           --title "AniWorld Requests $GITHUB_REF_NAME"
           --generate-notes
-
-  deploy-repository:
-    needs: [build, release]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
-      - name: Publish manifest.json
-        id: deployment
-        uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v5.0.0
